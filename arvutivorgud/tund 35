@@ -1,0 +1,10 @@
+how to config time ntp server
+
+in router and switch
+ntp server (ip)
+logging (ip)
+service timestamps log msec 
+
+Snmp stands for simple network monitoring protocol
+MIB options for what snmp can fetch
+snmp works by asking for OIDs.

@@ -1,0 +1,3 @@
+to summarize lesson - basic configuration to router and switch so they can ping each other and prepping everyone to start on snmp.
+basic configuration this time around consists of password, banner, ssh and devices pinging each other.
+by pinging each other what i mean is a cable from router to switch so that without a network connection the router pings switch and vice versa
