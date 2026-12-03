@@ -24,13 +24,13 @@ span portfast
 span bpduguard en
 exit
 int ran f0/1-2
-sw acc vlan 10
-int ran f0/13-14
 sw acc vlan 20
-int f0/17
+int ran f0/13-14
 sw acc vlan 30
-int f0/21
+int f0/17
 sw acc vlan 40
+int f0/21
+sw acc vlan 50
 exit
 int g0/1
 ip dhcp snooping trust 
@@ -71,9 +71,6 @@ exit
 banner motd #egg#
 int g0/0
 no sh
-int g0/0.10
-encap dot1Q 10
-ip add 192.168.10.1 255.255.255.0
 int g0/0.20
 encap dot1Q 20
 ip add 192.168.20.1 255.255.255.0
@@ -83,23 +80,26 @@ ip add 192.168.30.1 255.255.255.0
 int g0/0.40
 encap dot1Q 40
 ip add 192.168.40.1 255.255.255.0
+int g0/0.50
+encap dot1Q 50
+ip add 192.168.50.1 255.255.255.0
 exit
 ip dhcp ex 192.168.10.1 192.168.10.30
 ip dhcp ex 192.168.20.1 192.168.20.30
 ip dhcp ex 192.168.30.1 192.168.30.30
 ip dhcp ex 192.168.40.1 192.168.40.30
 ip dhcp pool v1
-network 192.168.10.0 255.255.255.0
-default-router 192.168.10.1
-ip dhcp pool v2
 network 192.168.20.0 255.255.255.0
 default-router 192.168.20.1
-ip dhcp pool v3
+ip dhcp pool v2
 network 192.168.30.0 255.255.255.0
 default-router 192.168.30.1
-ip dhcp pool v4
+ip dhcp pool v3
 network 192.168.40.0 255.255.255.0
 default-router 192.168.40.1
+ip dhcp pool v4
+network 192.168.50.0 255.255.255.0
+default-router 192.168.50.1
 end
 wr
 
