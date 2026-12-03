@@ -46,7 +46,6 @@ no sh
 exit
 ip dhcp snooping
 ip dhcp snooping vlan 2-5
-
 end
 wr
 
