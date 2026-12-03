@@ -37,7 +37,7 @@ ip dhcp snooping trust
 no ip dhcp snooping information option 
 sw mo tru
 exit
-int ran f0/3-12,f0/15-16,f0/18-20,f0/22-24,g0/2
+int ran f0/3-8,f0/11-12,f0/14-16,f0/18-20,g0/2
 sh
 exit
 int vlan 199
@@ -45,7 +45,7 @@ ip add 192.168.199.10 255.255.255.0
 no sh
 exit
 ip dhcp snooping
-ip dhcp snooping vlan 2-5
+ip dhcp snooping vlan 20-50
 end
 wr
 
@@ -84,10 +84,10 @@ int g0/0.50
 encap dot1Q 50
 ip add 192.168.50.1 255.255.255.0
 exit
-ip dhcp ex 192.168.10.1 192.168.10.30
-ip dhcp ex 192.168.20.1 192.168.20.30
-ip dhcp ex 192.168.30.1 192.168.30.30
-ip dhcp ex 192.168.40.1 192.168.40.30
+ip dhcp ex 192.168.10.1 
+ip dhcp ex 192.168.20.1
+ip dhcp ex 192.168.30.1 
+ip dhcp ex 192.168.40.1 
 ip dhcp pool v1
 network 192.168.20.0 255.255.255.0
 default-router 192.168.20.1
