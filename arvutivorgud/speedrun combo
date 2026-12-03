@@ -57,6 +57,10 @@ line vty 0 15
 login local
 transport inp ssh
 exit
+line con 0 
+password Par240XXX
+login
+exit
 banner motd #egg#
 int g0/0
 no sh
