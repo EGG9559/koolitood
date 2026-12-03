@@ -41,6 +41,11 @@ exit
 int vlan 99
 ip add 192.168.99.10 255.255.255.0
 no sh
+exit
+ip dhcp snooping vlan 2-5
+int gi0/1 
+ip dhcp snooping trust 
+no ip dhcp snooping information option 
 end
 wr
 
