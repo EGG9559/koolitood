@@ -1,0 +1,5 @@
+port security stuff
+port security max amount of macs allowed and when surpassed said quantity it shuts down
+port security lockdown to specific macs so when devices change it shuts down
+802.1XAAA 
+the 3 As stand for: authentification, authorization, accounting
