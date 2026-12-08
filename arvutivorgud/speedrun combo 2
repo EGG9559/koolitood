@@ -100,6 +100,10 @@ banner motd #egg#
 int g0/1
 ip add 10.10.10.1 255.255.255.252
 no sh
+exit
+int lo0
+ip add 8.8.8.8 255.255.255.255
+exit
 end
 wr
 
