@@ -18,15 +18,18 @@ password Par240XXX
 login
 exit
 banner motd #egg#
-ip access-list standard AVALIK
-deny 192.168.50.0 0.0.0.255
-interface gi0/0.2
-ip access-group AVALIK out
+ip access-list extended AVALIK
+deny ip 192.168.50.0 0.0.0.255 192.168.20.0 0.0.0.255
+deny ip 192.168.50.0 0.0.0.255 192.168.30.0 0.0.0.255
+deny ip 192.168.50.0 0.0.0.255 192.168.40.0 0.0.0.255
+permit ip any any
+interface gi0/0.50
+ip access-group AVALIK in
 ip access-list standard NET
-permit ip 192.168.30.0 0.0.0.255 any
-permit ip 192.168.40.0 0.0.0.255 any
-permit ip 192.168.50.0 0.0.0.255 any
-ip nat inside source list AVALIK interface gi0/1 overload
+permit 192.168.30.0 0.0.0.255 
+permit 192.168.40.0 0.0.0.255 
+permit 192.168.50.0 0.0.0.255 
+ip nat inside source list NET interface gi0/1 overload
 int g0/0
 no sh
 int g0/0.20
@@ -56,19 +59,19 @@ ip dhcp ex 192.168.10.1 192.168.10.30
 ip dhcp ex 192.168.20.1 192.168.20.30
 ip dhcp ex 192.168.30.1 192.168.30.30
 ip dhcp ex 192.168.40.1 192.168.40.30
-ip dhcp pool v1
+ip dhcp pool v20
 network 192.168.20.0 255.255.255.0
 default-router 192.168.20.1
 dns-server 8.8.8.8
-ip dhcp pool v2
+ip dhcp pool v30
 network 192.168.30.0 255.255.255.0
 default-router 192.168.30.1
 dns-server 8.8.8.8
-ip dhcp pool v3
+ip dhcp pool v40
 network 192.168.40.0 255.255.255.0
 default-router 192.168.40.1
 dns-server 8.8.8.8
-ip dhcp pool v4
+ip dhcp pool v50
 network 192.168.50.0 255.255.255.0
 default-router 192.168.50.1
 dns-server 8.8.8.8
@@ -125,20 +128,19 @@ sw mo acc
 span portfast
 span bpduguard en
 exit
-int ran f0/1-2
+int ran f0/1-8
 sw acc vlan 20
-int ran f0/13-14
+int ran f0/9-12
 sw acc vlan 30
-int f0/17
+int ran f0/13-16
 sw acc vlan 40
-int f0/21
+int ran f0/17-24
 sw acc vlan 50
 exit
 int g0/1
+sw mo tru
 ip dhcp snooping trust
 no ip dhcp snooping information option
-sw mo tru
-exit
 int ran f0/3-12,f0/15-16,f0/18-20,f0/22-24,g0/2
 sh
 exit
@@ -148,5 +150,13 @@ no sh
 exit
 ip dhcp snooping
 ip dhcp snooping vlan 20,30,40,50
+vlan 20 
+name arvutid
+vlan 30
+name printerid
+vlan 40 
+name kontoriwifi
+vlan 50 
+name AVALIK
 end
 wr
