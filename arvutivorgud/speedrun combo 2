@@ -141,7 +141,7 @@ int g0/1
 sw mo tru
 ip dhcp snooping trust
 no ip dhcp snooping information option
-int ran f0/3-12,f0/15-16,f0/18-20,f0/22-24,g0/2
+int ran f0/3-8,f0/11-12,f0/14-16,f0/18-24,g0/2
 sh
 exit
 int vlan 199
