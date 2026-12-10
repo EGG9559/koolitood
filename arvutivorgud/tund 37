@@ -1,5 +1,11 @@
+
 port security stuff
 port security max amount of macs allowed and when surpassed said quantity it shuts down
 port security lockdown to specific macs so when devices change it shuts down
 802.1XAAA 
 the 3 As stand for: authentification, authorization, accounting
+
+acl configurarion with PAT.
+translating an ip from local router to isp
+handling rules to make guest ddvices unable to ping office devices.
+il have the router config file inside the same folder as this with commands to configure acl.
