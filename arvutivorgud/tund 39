@@ -1,0 +1,190 @@
+wired-
+Cables (copper/fiber, IEEE 802.3)
+Faster (up to 400 Gbps)
+Lower latency
+High, little interference (reliability
+Fixed to cable length (size)
+Physical access needed (security)
+
+wireless-
+Radio waves
+Slower (~1–6 Gbps best case)
+Higher, prone to congestion (latency)
+Lower, prone to interference (less reliable)
+High, supports roaming (mobility)
+Less secure, open air (security)
+
+
+Radio Waves & RF Basics
+
+RF (Radio Frequency): signals carried through free space by electromagnetic waves instead of wires.
+Antenna: converts electrical signals (alternating current) into radio waves, and back again at the receiver.
+An antenna creates an electric field aligned with the antenna and a magnetic field perpendicular to it. Together they spread outward as an electromagnetic wave.
+Polarization is set by the electric field's orientation — a vertical antenna produces a vertically polarized wave.
+
+Frequency (f)
+
+Number of full wave cycles per second, measured in Hertz (Hz).
+Units: kHz = 1,000 Hz · MHz = 1,000,000 Hz · GHz = 1,000,000,000 Hz · THz = 10¹² Hz.
+
+Wavelength (λ)
+
+Physical distance a wave travels in one cycle.
+Formula: λ = c / f (c = speed of light = 3×10⁸ m/s).
+Example (worth memorizing): λ for 6 GHz = 3×10⁸ / 6×10⁹ = 0.05 m = 5 cm.
+Higher frequency → shorter wavelength → smaller antenna needed; lower frequency → bigger antenna.
+
+Bands and channels
+
+Frequency spectrum: 1 Hz to 10²³ Hz — finite and regulated (FCC in USA, Ofcom in UK, ETSI in Europe).
+Band: a continuous frequency range used for one purpose (e.g., FM radio 88–108 MHz).
+Wi-Fi bands: 2.4 GHz (2.4–2.4835 GHz) · 5 GHz (5.15–5.825 GHz) · 6 GHz (5.925–7.125 GHz).
+Channel: a smaller numbered slice of a band. The 2.4 GHz band has 14 channels spaced 5 MHz apart (channel separation).
+
+Bandwidth
+
+Real signals spread around their center frequency (a pure sine wave carries no data — modulation spreads the signal).
+A 2.4 GHz Wi-Fi channel is 22 MHz wide, even though channels are spaced 5 MHz apart.
+Overlapping channels (e.g., 5 and 6) interfere with each other.
+
+Phase
+
+Describes how the peaks/troughs of two same-frequency waves line up, measured in degrees (one full cycle = 360°).
+In phase (0°) → signals add and strengthen.
+180° out of phase → signals cancel each other out.
+Multipath: a reflected signal arrives late and phase-shifted, so copies of the signal can weaken or cancel the direct one.
+
+Amplitude, Power, dB / dBm / dBi
+
+Amplitude: height of the wave from the zero line — the signal's strength/power.
+Decibel (dB): a ratio between two power values, not an absolute unit. Makes huge/tiny numbers easy to compare.
+
+Must-know dB values (common exam question!)
+
+Power change     dB value
+Equal            0 dB
+×2 (double)      +3 dB
+÷2 (half)        −3 dB
+×10              +10 dB
+÷10              −10 dB
+
+Add/subtract these to chain results: 16 mW → 8 mW is −3 dB; 16 mW → 4 mW is −6 dB; 16 mW → 0.8 mW is −13 dB.
+
+Absolute units
+
+dBm: power relative to 1 milliwatt — so unlike plain dB, a dBm value tells you the actual power. Conversion: mW = 10^(dBm/10).
+dBi: antenna gain compared to an isotropic radiator (a theoretical antenna radiating equally in all directions — doesn't exist).
+dB, dBm and dBi can be added/subtracted together because they're all logarithmic ratios.
+
+
+EIRP & Link Budget
+
+EIRP = total power effectively radiated in a direction, and it's what regulators limit:
+EIRP (dBm) = TxPower (dBm) + AntennaGain (dBi) − CableLoss (dB)
+Example: 13 dBm − 5 dB + 8 dBi = 16 dBm. Max EIRP (simplified): 2.4 GHz — 4 W (FCC/USA), 100 mW (ETSI/Europe).
+Link budget = chaining all gains/losses along the whole path:
+RxSignal = TxPower − TxCable + TxAntenna − FreeSpace + RxAntenna − RxCable
+Example: 13 − 3 + 6 − 59 + 8 − 3 = −38 dBm at the receiver.
+
+RSSI
+Received Signal Strength Indicator: received power expressed on a friendly 0 to −100 scale (0 dBm strongest, −100 dBm weakest). Some vendors use 0–100 and convert with dBm = RSSI − 100.
+
+
+
+Real-World RF Effects
+Effect	                  What happens
+Reflection	              Signal bounces off dense surfaces (metal, water, walls) → causes multipath
+Refraction	              Signal bends passing through materials of different density
+Scattering	              Signal flies apart in many directions (dust, sand, rough surfaces) — worse at higher frequencies
+Absorption	              Signal loses energy passing through materials — the biggest cause of indoor signal loss
+Diffraction	              Signal bends around obstacles/edges, reaching shadowed areas but weakened
+MIMO	                    Multiple antennas exploit multipath: each antenna catches a different reflected copy and they're combined for better speed/reliability
+
+
+Typical attenuation values (rough guide — varies by country/materials): window 1–3 dB · plasterboard 3 dB · cinderblock 4 dB · aluminum door 6 dB · human body 6–15 dB · brick 8 dB · concrete 12 dB.
+
+Design tip from the course: think of Wi-Fi like light from a bulb. Shadows = dead zones; mount APs on the ceiling to avoid bodies and furniture absorbing the signal.
+
+Modulation (getting data onto a wave)
+
+A clean sine wave carries no data — you must modulate (vary amplitude, frequency, or phase) to encode information. This is also why real signals have bandwidth.
+Analog modulation
+
+AM — carrier amplitude follows the signal. Vulnerable to noise, but still used where transmitter/receiver move fast (aircraft comms), because speed causes Doppler frequency shifts.
+FM — carrier frequency deviates with the signal's strength. Ignores amplitude noise; costs more bandwidth.
+
+Digital modulation (used by Wi-Fi, LTE, 5G)
+
+BPSK — phase flips 180° per bit change. 1 bit per symbol. Very robust in noise.
+QPSK — 4 phase positions (0/90/180/270°). 2 bits per symbol, twice BPSK's data rate in the same bandwidth.
+QAM — combines phase shifting and amplitude levels. Bits per symbol:
+16-QAM → 4 bits/symbol (~11.5 Mbps)
+64-QAM → 6 bits (~26.9 Mbps)
+256-QAM → 8 bits (~38 Mbps)
+1024-QAM → 10 bits (~472 Mbps)
+4096-QAM → 12 bits (~575 Mbps)
+Tradeoff: higher-order QAM = faster but needs a cleaner/stronger signal (higher SNR) and is more noise-sensitive.
+Dynamic rate shifting (DRS): devices automatically drop to simpler modulation when the signal gets weak — no user action needed.
+
+Interference, SNR and Path Loss
+
+Noise floor: constant background noise in the environment; signals below it are undetectable.
+SNR = ReceivedSignal (dBm) − NoiseFloor (dBm). Example: −57 − (−80) = 23 dB.
+>20 dB good · 10–20 dB moderate · <10 dB poor
+Receiver sensitivity threshold: if signal power falls below it (e.g., −79 dBm), the receiver can't decode it.
+
+Co-channel interference (CCI) — devices/APs on the same channel. Unavoidable at scale; managed by channel planning (reuse a channel only when APs are ≥2 walls apart).
+Neighboring channel interference (NCI) — devices on overlapping channels. Worse than CCI. Fix: use the non-overlapping 2.4 GHz channels 1, 6, 11.
+Non-Wi-Fi interference — microwaves (hits all of 2.4 GHz), Bluetooth, cordless phones, baby monitors, cameras, radar (5 GHz). If 2.4 GHz is trashed, sometimes it's better to move the whole WLAN to 5 GHz.
+
+Free Space Path Loss (FSPL)
+Signal weakens with distance even in a vacuum — energy spreads over a growing sphere.
+FSPL(dB) = 20·log₁₀(d) + 20·log₁₀(f) + 92.45 (d in km, f in GHz)
+
+Loss grows with distance and frequency → 2.4 GHz reaches farther than 5 GHz at equal power (e.g., detectable at ~40 m vs ~20 m).
+Add wall attenuation on top: each obstacle's dB loss stacks with FSPL.
+Mitigation: more Tx power / higher-gain antenna (risk: more interference), or rely on DRS.
+
+
+Antennas Explained
+
+Antenna gain ≠ amplification. Antennas don't create energy — they focus it, like putting a bulb in a flashlight. Gain is measured relative to the isotropic radiator (dBi).
+Isotropic radiator: theoretical point source radiating equally in all directions, 0 dBi gain — the universal comparison reference.
+Radiation pattern: 3D picture of where the antenna sends energy, drawn as two slices on polar plots:
+H-plane (azimuth) = top-down view · E-plane (elevation) = side view.
+Polarization: orientation of the electric field (vertical or horizontal). Tx and Rx antennas must match, or the received signal becomes nearly unusable.
+Beamwidth: width of the main lobe in degrees. Narrow beam = more focused, longer reach; wide beam = broader coverage, shorter range.
+
+
+Type	              Coverage	              Beamwidth	    Typical use	                                Examples
+Omni-directional	  360° donut	            broad	        General Wi-Fi coverage (home/office APs)  	Dipole, monopole; low gain, some even negative
+Semi-directional	  One general direction	  ~30°–180°	    Hallways, warehouses, building-to-building	Patch, panel, sector (~120°), Yagi
+Highly directional	Narrow pencil beam	    ~5°–20°	      Long point-to-point links, backhaul	        Parabolic dish (20–30 dBi), grid, horn
+
+Light analogy: omni = bare lightbulb · semi = street lamp · highly directional = spotlight.
+
+Yagi: boom with rods, focuses one direction — classic TV antenna, needs precise aiming.
+Dish (parabolic): highest gain (20–30 dBi), satellite TV/radio telescopes/radar; heavy rain can hurt it.
+Lightning arrestor: coax connector with a grounding lug, installed between an outdoor antenna and the WLAN gear. Passes RF, dumps static/voltage spikes to ground — does not survive a direct strike.
+
+Quick formula sheet
+Formula        	                            Use
+λ = c / f	                                  Wavelength (m) from frequency (Hz)
+dB = 10·log₁₀(P₂/P₁)	                      Power ratio in dB
+mW = 10^(dBm/10)	                          dBm → milliwatts
+EIRP = TxPower + AntGain − CableLoss	      Legal radiated power limit
+SNR = Signal(dBm) − Noise(dBm)	            Signal quality
+FSPL = 20·log₁₀(d) + 20·log₁₀(f) + 92.45	  Free-space loss (km, GHz)
+
+Memory anchors: 0 dB = same · ±3 dB = ×2 or ÷2 · ±10 dB = ×10 or ÷10 · 2.4 GHz non-overlapping channels 1/6/11 · Wi-Fi channel width 22 MHz · good SNR > 20 dB · 6 GHz wavelength = 5 cm.
+
+
+
+
+
+
+
+
+
+
+
