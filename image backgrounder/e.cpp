@@ -1,17 +1,6 @@
-// =====================================================================
-//  icon-white-bg.cpp
-//  Turns a PNG into a macOS-style app icon: white rounded-square
-//  background, image centered on top, saved to your Downloads folder.
-//
-//  Usage:  run the exe in a terminal
-//          1 = padded app-icon style (image shrunk onto the card)
-//          2 = full size (image fills the square, white behind it)
-//          3 = exit
-//
-//  Build (MinGW):  g++ -O2 -o icon-white-bg.exe icon-white-bg.cpp -lgdiplus -lcomdlg32 -lshell32
-//  Build (MSVC):   cl /EHsc /O2 icon-white-bg.cpp gdiplus.lib comdlg32.lib shell32.lib
-// =====================================================================
 
+
+#ifdef _WIN32
 #include <windows.h>
 #include <shlobj.h>
 #include <commdlg.h>
@@ -20,6 +9,14 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include <climits>
+
+#ifdef _MSC_VER
+#pragma comment(lib, "gdiplus.lib")
+#pragma comment(lib, "comdlg32.lib")
+#pragma comment(lib, "shell32.lib")
+#pragma comment(lib, "ole32.lib")
+#endif
 
 // ------------------------- config -----------------------------------
 static const double PAD_IMAGE_RATIO = 0.70;   // mode 1: image occupies this fraction of the canvas
@@ -108,6 +105,8 @@ static std::wstring Convert(const std::wstring& src, int mode) {
         return L"Could not convert image to RGBA.";
 
     UINT canvas = (sw > sh) ? sw : sh;
+    if (canvas > static_cast<UINT>(INT_MAX))
+        return L"Image dimensions are too large to process.";
     UINT inner  = (mode == 1) ? (UINT)(canvas * PAD_IMAGE_RATIO + 0.5) : canvas;
 
     std::unique_ptr<Gdiplus::Bitmap> out(new Gdiplus::Bitmap((INT)canvas, (INT)canvas, PixelFormat32bppARGB));
@@ -144,7 +143,10 @@ static std::wstring Convert(const std::wstring& src, int mode) {
     g.DrawImage(argb.get(), dst, 0.0f, 0.0f, (REAL)sw, (REAL)sh, Gdiplus::UnitPixel, &attrs);
     g.ResetClip();
 
-    std::wstring outPath = MakeUniquePath(DownloadsDir(), BaseNameNoExt(src) + L"_white.png");
+    std::wstring downloads = DownloadsDir();
+    if (downloads.empty())
+        return L"Could not locate the Downloads folder.";
+    std::wstring outPath = MakeUniquePath(downloads, BaseNameNoExt(src) + L"_white.png");
     if (out->Save(outPath.c_str(), &pngClsid, NULL) != Gdiplus::Ok)
         return L"Failed to save to " + outPath;
 
@@ -155,7 +157,10 @@ static std::wstring Convert(const std::wstring& src, int mode) {
 int main() {
     ULONG_PTR token = 0;
     Gdiplus::GdiplusStartupInput gsi;
-    Gdiplus::GdiplusStartup(&token, &gsi, NULL);
+    if (Gdiplus::GdiplusStartup(&token, &gsi, NULL) != Gdiplus::Ok) {
+        std::wcerr << L"Failed to initialize GDI+.\n";
+        return 1;
+    }
 
     for (;;) {
         std::wcout << L"\n--- PNG -> macOS-style white icon ---\n";
@@ -164,7 +169,7 @@ int main() {
         std::wcout << L"3) Exit\n> ";
 
         std::string line;
-        std::getline(std::cin, line);
+        if (!std::getline(std::cin, line)) break;
         if (line.empty()) continue;
 
         char choice = line[0];
@@ -191,3 +196,14 @@ int main() {
     Gdiplus::GdiplusShutdown(token);
     return 0;
 }
+
+#else
+
+#include <iostream>
+
+int main() {
+    std::cerr << "This image converter requires Windows APIs (GDI+ and the Windows file dialog).\n";
+    return 1;
+}
+
+#endif

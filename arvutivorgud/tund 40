@@ -1,0 +1,30 @@
+Understanding Antennas 
+
+What an antenna is: A device that sends and receives radio waves without wires. It converts electrical signals into electromagnetic waves when transmitting, and does the opposite when receiving. When a device like an access point sends an alternating current through the antenna, the current creates an electromagnetic field that radiates away as radio waves. At the receiving end, the waves make electrons inside the antenna move, creating a weak electrical signal that the receiver converts back into voice, video, or data. In real mobile devices, antennas are built in and hidden inside the device.
+
+Key definitions:
+
+    Isotropic Radiator | an ideal, theoretical antenna that radiates energy equally in all directions (a perfect sphere) with 100% efficiency. It doesn't exist in reality; it is only used as a reference point to compare real antennas against. Its gain is zero.
+     Radiation Pattern | a drawing (usually a sphere) whose size shows the signal strength in each direction. Because 3D is hard to show on paper, two slices are used: the H-plane (azimuth) – a top-down view – and the E-plane (elevation) – a side view.
+            Polar Plot | the graph showing each slice's shape, made of concentric circles. The outer circle = strongest signal, inner circles = weaker signal. It shows relative strength, not exact power, and is divided into 360 degrees. Manufacturers (like Cisco) include these plots in product specs.
+          Polarization | the direction the electrical field wave moves relative to the horizon. A vertical wave = vertically polarized antenna; a horizontal wave = horizontally polarized antenna. The transmitting and receiving antennas' polarization must match – if mismatched, the received signal is practically unusable. Analogy: two people waving a rope – one up-and-down, one side-to-side – the waves don't align. Indoors, MIMO technology can partly fix polarization mismatch because signals bounce off surfaces.
+          Antenna Gain | the most misunderstood topic. Antennas do not amplify or create energy (a 10 dBm transmitter + 6 dBi antenna ≠ 16 dBm). Instead, they focus energy in one direction at the expense of other directions – like putting a bare light bulb (isotropic) into a flashlight: the same energy, just concentrated. We compare real antennas to the isotropic radiator and express gain in dBi (decibels compared to isotropic). E.g., an antenna measured 6 dB stronger than an isotropic one at the same distance has 6 dBi gain in that direction.
+             Beamwidth | the width of the antenna's main beam, measured in degrees. Narrow beam = more focused, travels farther; wide beam = covers more area but weaker and shorter range. The example given: H-plane beamwidth 30°, E-plane beamwidth 50°.
+
+Antenna Types
+
+Three key properties of every antenna: gain (how much the signal is focused), direction (shape of the coverage area), and polarization (orientation of the electric field relative to the horizon). These are closely related – higher gain means more reach, but only in a specific direction.
+
+Antenna classification by direction (three main types):
+
+    Omni-Directional | radiates uniformly in all directions, a 360° donut-shaped coverage. Used in Wi-Fi access points for broad coverage. Analog: a bare lightbulb lighting a whole room. Types: monopole and dipole (some dipoles fold up/down). Typically low gain, and small ones can even have negative gain. Best for a large room or floor when placed in the center.
+    Semi-Directional | focuses the signal in a general direction (about 30°–180° beamwidth) while still covering a wide area. Better range/strength than omni, but doesn't need precise aiming. Good for hallways, warehouses, connecting nearby buildings. Analog: a street lamp lighting a road. Types:
+       Patch antenna | flat, low-profile, typically ~120° beamwidth; mounted on walls/ceilings for hallways, aisles, warehouse sections. The metal patch size and shape determine the operating frequency.
+        Yagi antenna | directional, a long boom with several smaller rods; known from old TV antennas. Strong, clear reception over long distances but must be pointed directly at the source. Best for connecting buildings or long outdoor spaces.
+      Sector antenna | covers a wide but focused area, used outdoors (stadiums, large open spaces).
+  Highly Directional | concentrates RF into a narrow beam (typically under 10°), giving very high gain (9–30 dBi). Used for point-to-point links and backhaul (e.g., connecting two buildings). Requires precise alignment. Analog: a spotlight aimed at one target.
+        Dish antenna | the most famous type; a round "parabolic reflector" that bounces incoming signals onto a receiver at its focus point. Highest gain of all (typically 20–30 dBi). Used in satellite TV, radio telescopes, radar. Must be precisely aligned; heavy rain/storms can affect performance.
+
+Antenna accessories | Lightning Arrestor: installed between an outdoor antenna and the WLAN device. It has two coaxial connectors and a grounding lug attached to the building/electrical ground. It lets the RF signal pass through while directing static discharges and voltage spikes safely to ground. It cannot survive a direct lightning strike, but protects against static and surges during thunderstorms – preventing equipment damage or fire.
+
+Why it matters: choosing the right antenna type determines coverage, signal strength, interference levels, dead zones, and overall network reliability.
