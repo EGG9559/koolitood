@@ -1,0 +1,85 @@
+
+Not all wireless is Wi-Fi — Wi-Fi is specifically the IEEE 802.11 standard. Other types: Bluetooth, ZigBee, WiMAX, LTE/5G.
+Four network types by coverage area: WPAN (Bluetooth, few meters), WLAN (Wi-Fi, up to ~100 m, unlicensed 2.4/5/6 GHz), WMAN (WiMAX, city area), WWAN (LTE/5G, carrier-provided).
+Ad-hoc (peer-to-peer) networks have no AP — devices talk directly, but they don't scale because simultaneous transmissions interfere.
+Wi-Fi shares one medium (free space), so only one device transmits at a time → Wi-Fi is half-duplex, using collision-avoidance (like people taking turns talking).
+The fix for chaos: a controlled group called a BSS (Basic Service Set) — one AP plus its clients, identified by a BSSID (the AP's radio MAC address). The network name people see is the SSID. Coverage area = BSA (cell). All client traffic goes through the AP, and anyone on the same channel can still sniff unencrypted frames.
+
+Autonomous AP architecture
+
+An AP bridges a wireless SSID to a wired VLAN; multiple APs sharing one SSID form an ESS (Extended Service Set).
+An autonomous AP is standalone and maps SSID→VLAN itself (multiple SSIDs→multiple VLANs via a trunk).
+Roaming works only if the same VLAN/subnet spans all APs — the client keeps its IP; transition is fast (<20 ms), but stretching Layer 2 everywhere is a big scaling problem.
+Inefficiencies: one-by-one manual configuration (unless using something like Cisco DNA Center), manual RF settings, no central QoS/security/rogue-AP management.
+Advantages: simple wireless↔wired path, independent failure domains, cheap for small networks, no single point of failure.
+
+Lightweight AP architecture
+
+Solution at scale: split the AP's functions (Split-MAC architecture). The LAP keeps real-time jobs (beacons, acks, encryption, frame handling); the WLC (Wireless LAN Controller) centralizes management (authentication, roaming, frame translation, policy, RF management, rogue detection, self-healing coverage).
+A LAP can't work alone — it gets its config and firmware from the WLC ("zero-touch").
+LAPs connect to the WLC via CAPWAP tunnels: control tunnel (UDP 5246, encrypted) + data tunnel (UDP 5247, DTLS optional). Only IP connectivity is needed — the WLC can even be in the cloud.
+Traffic pattern change: client traffic is encapsulated to the WLC, which decapsulates it and bridges it into the wired network using its own MAC (client IPs unchanged). Even two clients on the same AP talk via the WLC.
+802.11 frames ≠ Ethernet (802.3): 4 address fields, ACKs, CSMA/CA vs 2 addresses, CRC, CSMA/CD.
+FlexConnect: for remote sites — local traffic is switched locally by the AP, keeping working even if the WAN link to the WLC fails.
+
+Client roaming
+
+The client, not the AP, decides when to roam (based on its vendor-specific algorithm: RSSI, SNR, packet loss, etc.).
+Autonomous architecture: roaming requires the same VLAN spanned to all APs — doesn't scale.
+Split-MAC architecture: the WLC keeps a client database; roaming between APs on the same controller (intra-controller roaming) just updates that database, takes <10 ms, and the client keeps its IP. Crucially, the client VLAN only needs to exist at the WLC, not trunked to every AP — that's what makes large-scale roaming possible.
+Fast roaming methods for time-sensitive traffic (e.g., VoIP): CCKM, key caching (up to 8 APs), and 802.11r — client support required.
+
+WLC placement (four designs)
+Design	Best for	Main pro / con
+Core layer	Large deployments (hundreds/thousands of APs, 10+ Gbps traffic)	High-speed backbone / client traffic detours through the core
+Embedded in access switch	Branches, campuses, up to ~200 APs	Cheap and local (short CAPWAP tunnels) / doesn't scale
+Mobility Express (an AP acts as WLC, with failover to another AP)	Small orgs, up to ~100 APs	Near-enterprise features without extra hardware / limited scalability
+Cloud — Catalyst 9800-CL (virtual WLC on ESXi/KVM/AWS/Azure) or Meraki (100% cloud-dashboard-managed, no controller)	Flexible scaling, lower CapEx	Latency/bandwidth concerns, less control (Meraki)
+
+
+
+
+
+shortened summary of shit down here.
+
+Network types by range: WPAN (Bluetooth, 802.15.1, few meters), WLAN (Wi-Fi, 802.11, up to 100 m, unlicensed 2.4/5/6 GHz), WMAN (WiMAX, 802.16, city), WWAN (LTE/5G, carrier).
+
+Key definitions:
+
+BSS (Basic Service Set) – one AP + its clients; the building block of Wi-Fi.
+BSSID – the BSS's identifier = the AP's radio MAC address.
+SSID – human-readable network name.
+BSA (Basic Service Area) – the AP's coverage area (cell); shape depends on antenna.
+ESS (Extended Service Set) – multiple BSSs sharing one SSID via the wired network.
+Association – client requesting permission to join a BSS; afterwards it's a station (STA).
+
+Core facts:
+
+Wi-Fi shares one medium (free space) → only one device transmits at a time → Wi-Fi is half-duplex with collision avoidance.
+All traffic inside a BSS goes through the AP; frames are open to anyone on the channel unless encrypted.
+
+Two AP modes:
+
+Autonomous AP – standalone, maps SSID→VLAN itself. Roaming requires the same VLAN spanned to all APs (client keeps its IP, <20 ms) → doesn't scale. No central management/QoS/security. Pro: no single point of failure, cheap, simple.
+Lightweight AP (LAP) – needs a WLC (Wireless LAN Controller); can't work alone (zero-touch, config/firmware from WLC).
+
+Split-MAC architecture: real-time MAC functions (beacons, acks, encryption, fragmentation) stay on the LAP; management (authentication, roaming, frame translation 802.11↔802.3, RF management, rogue detection) goes to the WLC.
+
+CAPWAP – tunnel protocol between LAP and WLC, only needs IP connectivity:
+
+Control tunnel UDP 5246 (encrypted)
+Data tunnel UDP 5247 (DTLS optional)
+All client traffic goes through the WLC, even between two clients on the same AP.
+
+Roaming: the client decides when to roam, not the AP. In split-MAC, intra-controller roaming (<10 ms) just updates the WLC's database, and the client VLAN only needs to exist at the WLC — this is what makes large-scale roaming work. Fast roaming: CCKM, key caching (8 entries), 802.11r.
+
+WLC placement:
+
+Core layer – large scale (10+ Gbps traffic); traffic detours through core.
+Embedded in access switch – cheap, up to ~200 APs; doesn't scale.
+Mobility Express – an AP acts as the WLC (failover to another AP); up to ~100 APs.
+Cloud – Catalyst 9800-CL (virtual WLC) or Meraki (fully dashboard-managed, no controller, less customizable).
+
+802.11 vs 802.3: wireless has 4 MAC address fields, ACKs, CSMA/CA; Ethernet has 2 addresses, CRC, CSMA/CD.
+
+FlexConnect – remote-site LAP mode: local traffic switched locally by the AP, keeps working if the WAN to the WLC fails.
